@@ -19,28 +19,64 @@ const CreateQuiz = ({ user }) => {
   const handleGenerate = async () => {
     setIsGenerating(true);
     
-    // TODO: Send request to backend API
     try {
-      const formData = new FormData();
-      formData.append('title', quizTitle);
-      formData.append('questionCount', questionCount);
+      let response;
+      const baseUrl = 'http://localhost:3000/api/quiz/generate';
       
       if (activeTab === 'text') {
-        formData.append('content', textContent);
+        response = await fetch(`${baseUrl}/text`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            title: quizTitle,
+            content: textContent,
+            questionCount: questionCount
+          })
+        });
       } else if (activeTab === 'topic') {
-        formData.append('topic', topic);
+        response = await fetch(`${baseUrl}/topic`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            title: quizTitle,
+            topic: topic,
+            questionCount: questionCount
+          })
+        });
       } else if (activeTab === 'file' && file) {
+        const formData = new FormData();
+        formData.append('title', quizTitle);
+        formData.append('questionCount', questionCount);
         formData.append('file', file);
+        
+        response = await fetch(`${baseUrl}/file`, {
+          method: 'POST',
+          body: formData
+        });
       }
 
-      // Mock API call for now
-      setTimeout(() => {
-        alert('Quiz generated successfully! (This is a mock - backend integration coming next)');
-        setIsGenerating(false);
-      }, 2000);
+      if (response.ok) {
+        const result = await response.json();
+        alert(`Quiz "${result.quiz.title}" generated successfully! Share ID: ${result.quiz.shareId}`);
+        
+        // Reset form
+        setQuizTitle('');
+        setTextContent('');
+        setTopic('');
+        setFile(null);
+      } else {
+        const error = await response.json();
+        alert(`Error: ${error.error}`);
+      }
       
     } catch (error) {
       console.error('Error generating quiz:', error);
+      alert('Failed to generate quiz. Please try again.');
+    } finally {
       setIsGenerating(false);
     }
   };
