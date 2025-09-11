@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const CreateQuiz = ({ user }) => {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('text');
   const [textContent, setTextContent] = useState('');
   const [topic, setTopic] = useState('');
@@ -61,13 +63,21 @@ const CreateQuiz = ({ user }) => {
 
       if (response.ok) {
         const result = await response.json();
-        alert(`Quiz "${result.quiz.title}" generated successfully! Share ID: ${result.quiz.shareId}`);
         
-        // Reset form
-        setQuizTitle('');
-        setTextContent('');
-        setTopic('');
-        setFile(null);
+        // Show success message and redirect to quiz
+        const confirmTakeQuiz = window.confirm(
+          `Quiz "${result.quiz.title}" generated successfully! Would you like to take it now?`
+        );
+        
+        if (confirmTakeQuiz) {
+          navigate(`/quiz/${result.quiz.shareId}`);
+        } else {
+          // Reset form
+          setQuizTitle('');
+          setTextContent('');
+          setTopic('');
+          setFile(null);
+        }
       } else {
         const error = await response.json();
         alert(`Error: ${error.error}`);

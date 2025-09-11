@@ -149,4 +149,39 @@ router.post('/generate/file', upload.single('file'), async (req, res) => {
   }
 });
 
+// Get quiz by shareId
+router.get('/:shareId', async (req, res) => {
+  try {
+    const { shareId } = req.params;
+    
+    // TODO: Fetch from Firestore by shareId
+    // For now, return mock data
+    const mockQuiz = {
+      id: '1',
+      title: 'Sample Quiz',
+      shareId: shareId,
+      questions: [
+        {
+          question: "What is 2 + 2?",
+          options: ["3", "4", "5", "6"],
+          answer: 1,
+          explanation: "2 + 2 equals 4. This is basic arithmetic."
+        },
+        {
+          question: "What is the capital of France?",
+          options: ["London", "Berlin", "Paris", "Madrid"],
+          answer: 2,
+          explanation: "Paris is the capital and largest city of France."
+        }
+      ],
+      createdAt: new Date().toISOString()
+    };
+    
+    res.json({ success: true, quiz: mockQuiz });
+  } catch (error) {
+    console.error('Error fetching quiz:', error);
+    res.status(500).json({ error: 'Failed to fetch quiz' });
+  }
+});
+
 module.exports = router;
