@@ -24,10 +24,25 @@ export const api = {
     return response.json();
   },
 
-  generateQuizFromFile: async (formData) => {
+  generateQuizFromFile: async (file, title, questionCount) => {
+    // Read file content
+    const content = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => resolve(e.target.result);
+      reader.onerror = (e) => reject(e);
+      reader.readAsText(file);
+    });
+
     const response = await fetch(`${API_BASE_URL}/api/quiz/generate/file`, {
       method: 'POST',
-      body: formData
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        title,
+        questionCount,
+        content
+      })
     });
     return response.json();
   },

@@ -41,12 +41,7 @@ const CreateQuiz = ({ user }) => {
           questionCount: questionCount
         });
       } else if (activeTab === 'file' && file) {
-        const formData = new FormData();
-        formData.append('title', quizTitle);
-        formData.append('questionCount', questionCount);
-        formData.append('file', file);
-        
-        result = await api.generateQuizFromFile(formData);
+        result = await api.generateQuizFromFile(file, quizTitle, questionCount);
       }
 
       if (result.success) {

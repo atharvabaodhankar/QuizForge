@@ -1,18 +1,9 @@
 const express = require('express');
-const multer = require('multer');
-const pdfParse = require('pdf-parse');
-const mammoth = require('mammoth');
 const { v4: uuidv4 } = require('uuid');
 const aiService = require('../services/aiService');
 const firebaseService = require('../services/firebaseService');
 
 const router = express.Router();
-
-// Configure multer for file uploads
-const upload = multer({ 
-  dest: 'uploads/',
-  limits: { fileSize: 10 * 1024 * 1024 } // 10MB limit
-});
 
 // Generate quiz questions using AI service
 const generateQuizFromContent = async (content, questionCount = 5, topic = null) => {
@@ -82,35 +73,14 @@ router.post('/generate/topic', async (req, res) => {
   }
 });
 
-// Generate quiz from uploaded file
-router.post('/generate/file', upload.single('file'), async (req, res) => {
+// Generate quiz from file content
+router.post('/generate/file', async (req, res) => {
   try {
-    const { title, questionCount = 5 } = req.body;
-    const file = req.file;
+    const { title, questionCount = 5, content } = req.body;
     
-    if (!file || !title) {
-      return res.status(400).json({ error: 'File and title are required' });
+    if (!content || !title) {
+      return res.status(400).json({ error: 'Content and title are required' });
     }
-
-    let content = '';
-    
-    // Extract content based on file type
-    if (file.mimetype === 'application/pdf') {
-      const pdfBuffer = require('fs').readFileSync(file.path);
-      const pdfData = await pdfParse(pdfBuffer);
-      content = pdfData.text;
-    } else if (file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
-      const docxBuffer = require('fs').readFileSync(file.path);
-      const result = await mammoth.extractRawText({ buffer: docxBuffer });
-      content = result.value;
-    } else if (file.mimetype === 'text/plain') {
-      content = require('fs').readFileSync(file.path, 'utf8');
-    } else {
-      return res.status(400).json({ error: 'Unsupported file type' });
-    }
-
-    // Clean up uploaded file
-    require('fs').unlinkSync(file.path);
     
     if (!content.trim()) {
       return res.status(400).json({ error: 'No content could be extracted from the file' });
