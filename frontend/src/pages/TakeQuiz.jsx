@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import QuizTaker from '../components/QuizTaker';
+import { api } from '../utils/api';
 
 const TakeQuiz = () => {
   const { shareId } = useParams();
@@ -11,10 +12,9 @@ const TakeQuiz = () => {
   useEffect(() => {
     const fetchQuiz = async () => {
       try {
-        const response = await fetch(`http://localhost:3000/api/quiz/${shareId}`);
+        const result = await api.getQuizByShareId(shareId);
         
-        if (response.ok) {
-          const result = await response.json();
+        if (result.success) {
           setQuiz(result.quiz);
         } else {
           setError('Quiz not found or has been removed.');

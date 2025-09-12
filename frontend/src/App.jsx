@@ -1,24 +1,24 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { useState } from 'react';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import CreateQuiz from './pages/CreateQuiz';
 import TakeQuiz from './pages/TakeQuiz';
+import { useAuth } from './contexts/AuthContext';
 
 function App() {
-  const [user, setUser] = useState(null);
+  const { currentUser } = useAuth();
 
   return (
     <Router>
       <div className="min-h-screen bg-gray-50">
-        <Navbar user={user} setUser={setUser} />
+        <Navbar user={currentUser} />
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login setUser={setUser} />} />
-          <Route path="/dashboard" element={<Dashboard user={user} />} />
-          <Route path="/create" element={<CreateQuiz user={user} />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/dashboard" element={<Dashboard user={currentUser} />} />
+          <Route path="/create" element={<CreateQuiz user={currentUser} />} />
           <Route path="/quiz/:shareId" element={<TakeQuiz />} />
         </Routes>
       </div>

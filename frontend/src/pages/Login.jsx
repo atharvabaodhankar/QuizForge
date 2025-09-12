@@ -1,25 +1,50 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 
-const Login = ({ setUser }) => {
+const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSignUp, setIsSignUp] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const navigate = useNavigate();
+  const { login, signup, loginWithGoogle } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    // TODO: Add Firebase authentication
-    // For now, just simulate login
-    const mockUser = {
-      uid: 'mock-user-id',
-      email: email,
-      displayName: email.split('@')[0]
-    };
-    
-    setUser(mockUser);
-    navigate('/dashboard');
+    try {
+      setError('');
+      setLoading(true);
+      
+      if (isSignUp) {
+        await signup(email, password);
+      } else {
+        await login(email, password);
+      }
+      
+      navigate('/dashboard');
+    } catch (error) {
+      setError('Failed to ' + (isSignUp ? 'create account' : 'sign in'));
+      console.error('Auth error:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    try {
+      setError('');
+      setLoading(true);
+      await loginWithGoogle();
+      navigate('/dashboard');
+    } catch (error) {
+      setError('Failed to sign in with Google');
+      console.error('Google auth error:', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -27,6 +52,12 @@ const Login = ({ setUser }) => {
       <h2 className="text-2xl font-bold text-center mb-6">
         {isSignUp ? 'Sign Up' : 'Login'} to QuizForge
       </h2>
+      
+      {error && (
+        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+          {error}
+        </div>
+      )}
       
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
@@ -57,9 +88,10 @@ const Login = ({ setUser }) => {
         
         <button
           type="submit"
-          className="w-full bg-blue-500 text-white py-2 px-4 rounded-md hover:bg-blue-600 transition"
+          disabled={loading}
+          className="w-full bg-blue-500 text-white py-2 px-4 rounded-md hover:bg-blue-600 transition disabled:opacity-50"
         >
-          {isSignUp ? 'Sign Up' : 'Login'}
+          {loading ? 'Loading...' : (isSignUp ? 'Sign Up' : 'Login')}
         </button>
       </form>
       
@@ -73,7 +105,12 @@ const Login = ({ setUser }) => {
       </div>
       
       <div className="mt-4">
-        <button className="w-full bg-red-500 text-white py-2 px-4 rounded-md hover:bg-red-600 transition">
+        <button 
+          type="button"
+          onClick={handleGoogleLogin}
+          disabled={loading}
+          className="w-full bg-red-500 text-white py-2 px-4 rounded-md hover:bg-red-600 transition disabled:opacity-50"
+        >
           Continue with Google
         </button>
       </div>

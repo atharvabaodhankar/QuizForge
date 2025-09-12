@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { api } from '../utils/api';
 
 const CreateQuiz = ({ user }) => {
   const navigate = useNavigate();
@@ -22,32 +23,19 @@ const CreateQuiz = ({ user }) => {
     setIsGenerating(true);
     
     try {
-      let response;
-      const baseUrl = 'http://localhost:3000/api/quiz/generate';
+      let result;
       
       if (activeTab === 'text') {
-        response = await fetch(`${baseUrl}/text`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            title: quizTitle,
-            content: textContent,
-            questionCount: questionCount
-          })
+        result = await api.generateQuizFromText({
+          title: quizTitle,
+          content: textContent,
+          questionCount: questionCount
         });
       } else if (activeTab === 'topic') {
-        response = await fetch(`${baseUrl}/topic`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            title: quizTitle,
-            topic: topic,
-            questionCount: questionCount
-          })
+        result = await api.generateQuizFromTopic({
+          title: quizTitle,
+          topic: topic,
+          questionCount: questionCount
         });
       } else if (activeTab === 'file' && file) {
         const formData = new FormData();
@@ -55,14 +43,10 @@ const CreateQuiz = ({ user }) => {
         formData.append('questionCount', questionCount);
         formData.append('file', file);
         
-        response = await fetch(`${baseUrl}/file`, {
-          method: 'POST',
-          body: formData
-        });
+        result = await api.generateQuizFromFile(formData);
       }
 
-      if (response.ok) {
-        const result = await response.json();
+      if (result.success) {
         
         // Show success message and redirect to quiz
         const confirmTakeQuiz = window.confirm(
@@ -79,8 +63,7 @@ const CreateQuiz = ({ user }) => {
           setFile(null);
         }
       } else {
-        const error = await response.json();
-        alert(`Error: ${error.error}`);
+        alert(`Error: ${result.error || 'Failed to generate quiz'}`);
       }
       
     } catch (error) {

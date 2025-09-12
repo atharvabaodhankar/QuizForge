@@ -1,9 +1,15 @@
 import { Link } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 
-const Navbar = ({ user, setUser }) => {
-  const handleLogout = () => {
-    setUser(null);
-    // TODO: Add Firebase logout
+const Navbar = ({ user }) => {
+  const { logout } = useAuth();
+  
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } catch (error) {
+      console.error('Failed to logout:', error);
+    }
   };
 
   return (
