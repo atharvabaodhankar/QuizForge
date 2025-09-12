@@ -3,6 +3,8 @@ const multer = require('multer');
 const pdfParse = require('pdf-parse');
 const mammoth = require('mammoth');
 const { v4: uuidv4 } = require('uuid');
+const aiService = require('../services/aiService');
+const firebaseService = require('../services/firebaseService');
 
 const router = express.Router();
 
@@ -12,26 +14,9 @@ const upload = multer({
   limits: { fileSize: 10 * 1024 * 1024 } // 10MB limit
 });
 
-// Mock AI function (replace with actual AI API later)
-const generateQuizFromContent = async (content, questionCount = 5) => {
-  // This is a mock - we'll integrate real AI later
-  const mockQuestions = [
-    {
-      question: "What is the main topic of the provided content?",
-      options: ["Option A", "Option B", "Option C", "Option D"],
-      answer: 0,
-      explanation: "This is a mock explanation generated from the content."
-    },
-    {
-      question: "Which concept is most important in this material?",
-      options: ["Concept 1", "Concept 2", "Concept 3", "Concept 4"],
-      answer: 1,
-      explanation: "Another mock explanation based on the content analysis."
-    }
-  ];
-
-  // Return only the requested number of questions
-  return mockQuestions.slice(0, questionCount);
+// Generate quiz questions using AI service
+const generateQuizFromContent = async (content, questionCount = 5, topic = null) => {
+  return await aiService.generateQuizQuestions(content, questionCount, topic);
 };
 
 // Generate quiz from text content
@@ -72,10 +57,10 @@ router.post('/generate/topic', async (req, res) => {
       return res.status(400).json({ error: 'Topic and title are required' });
     }
 
-    // Mock content based on topic
-    const topicContent = `This is general knowledge content about ${topic}. Here are some key concepts and information related to this topic.`;
+    // Generate content prompt for topic-based questions
+    const topicContent = `Generate questions about ${topic}. Cover key concepts, definitions, applications, and important facts related to this topic.`;
     
-    const questions = await generateQuizFromContent(topicContent, questionCount);
+    const questions = await generateQuizFromContent(topicContent, questionCount, topic);
     
     const quiz = {
       id: uuidv4(),

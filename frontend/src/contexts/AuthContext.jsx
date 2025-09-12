@@ -19,21 +19,25 @@ export const AuthProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  // Sign up with email and password
   const signup = (email, password) => {
     return createUserWithEmailAndPassword(auth, email, password);
   };
 
+  // Login with email and password
   const login = (email, password) => {
     return signInWithEmailAndPassword(auth, email, password);
   };
 
-  const logout = () => {
-    return signOut(auth);
-  };
-
+  // Login with Google
   const loginWithGoogle = () => {
     const provider = new GoogleAuthProvider();
     return signInWithPopup(auth, provider);
+  };
+
+  // Logout
+  const logout = () => {
+    return signOut(auth);
   };
 
   useEffect(() => {
@@ -49,8 +53,8 @@ export const AuthProvider = ({ children }) => {
     currentUser,
     signup,
     login,
-    logout,
-    loginWithGoogle
+    loginWithGoogle,
+    logout
   };
 
   return (

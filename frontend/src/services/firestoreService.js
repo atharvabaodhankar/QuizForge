@@ -1,0 +1,161 @@
+import { 
+  collection, 
+  doc, 
+  addDoc, 
+  getDoc, 
+  getDocs, 
+  query, 
+  where, 
+  orderBy, 
+  updateDoc,
+  deleteDoc,
+  serverTimestamp 
+} from 'firebase/firestore';
+import { db } from '../firebase/config';
+
+export const firestoreService = {
+  // Quiz operations
+  async saveQuiz(quizData, userId) {
+    try {
+      const quizRef = await addDoc(collection(db, 'quizzes'), {
+        ...quizData,
+        createdBy: userId,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+      return quizRef.id;
+    } catch (error) {
+      console.error('Error saving quiz:', error);
+      throw error;
+    }
+  },
+
+  async getQuizByShareId(shareId) {
+    try {
+      const q = query(collection(db, 'quizzes'), where('shareId', '==', shareId));
+      const querySnapshot = await getDocs(q);
+      
+      if (querySnapshot.empty) {
+        return null;
+      }
+      
+      const doc = querySnapshot.docs[0];
+      return {
+        id: doc.id,
+        ...doc.data()
+      };
+    } catch (error) {
+      console.error('Error getting quiz by shareId:', error);
+      throw error;
+    }
+  },
+
+  async getUserQuizzes(userId) {
+    try {
+      const q = query(
+        collection(db, 'quizzes'), 
+        where('createdBy', '==', userId),
+        orderBy('createdAt', 'desc')
+      );
+      const querySnapshot = await getDocs(q);
+      
+      return querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }));
+    } catch (error) {
+      console.error('Error getting user quizzes:', error);
+      throw error;
+    }
+  },
+
+  async deleteQuiz(quizId) {
+    try {
+      await deleteDoc(doc(db, 'quizzes', quizId));
+    } catch (error) {
+      console.error('Error deleting quiz:', error);
+      throw error;
+    }
+  },
+
+  // Result operations
+  async saveQuizResult(resultData) {
+    try {
+      const resultRef = await addDoc(collection(db, 'results'), {
+        ...resultData,
+        attemptedAt: serverTimestamp()
+      });
+      return resultRef.id;
+    } catch (error) {
+      console.error('Error saving quiz result:', error);
+      throw error;
+    }
+  },
+
+  async getUserResults(userId) {
+    try {
+      const q = query(
+        collection(db, 'results'), 
+        where('userId', '==', userId),
+        orderBy('attemptedAt', 'desc')
+      );
+      const querySnapshot = await getDocs(q);
+      
+      return querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }));
+    } catch (error) {
+      console.error('Error getting user results:', error);
+      throw error;
+    }
+  },
+
+  async getQuizResults(quizId) {
+    try {
+      const q = query(
+        collection(db, 'results'), 
+        where('quizId', '==', quizId),
+        orderBy('attemptedAt', 'desc')
+      );
+      const querySnapshot = await getDocs(q);
+      
+      return querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }));
+    } catch (error) {
+      console.error('Error getting quiz results:', error);
+      throw error;
+    }
+  },
+
+  // User operations
+  async saveUserProfile(userId, userData) {
+    try {
+      await updateDoc(doc(db, 'users', userId), {
+        ...userData,
+        updatedAt: serverTimestamp()
+      });
+    } catch (error) {
+      console.error('Error saving user profile:', error);
+      throw error;
+    }
+  },
+
+  async getUserProfile(userId) {
+    try {
+      const docRef = doc(db, 'users', userId);
+      const docSnap = await getDoc(docRef);
+      
+      if (docSnap.exists()) {
+        return docSnap.data();
+      } else {
+        return null;
+      }
+    } catch (error) {
+      console.error('Error getting user profile:', error);
+      throw error;
+    }
+  }
+};
