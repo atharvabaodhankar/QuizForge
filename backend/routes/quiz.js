@@ -36,10 +36,11 @@ router.post('/generate/text', async (req, res) => {
       shareId: uuidv4().substring(0, 8),
       questions,
       createdAt: new Date().toISOString(),
-      createdBy: req.user?.uid || 'anonymous' // TODO: Get from Firebase auth
+      createdBy: req.user?.uid || 'anonymous'
     };
 
-    // TODO: Save to Firestore
+    // Save to Firestore
+    await firebaseService.saveQuiz(quiz);
     
     res.json({ success: true, quiz });
   } catch (error) {
@@ -71,7 +72,8 @@ router.post('/generate/topic', async (req, res) => {
       createdBy: req.user?.uid || 'anonymous'
     };
 
-    // TODO: Save to Firestore
+    // Save to Firestore
+    await firebaseService.saveQuiz(quiz);
     
     res.json({ success: true, quiz });
   } catch (error) {
@@ -125,7 +127,8 @@ router.post('/generate/file', upload.single('file'), async (req, res) => {
       createdBy: req.user?.uid || 'anonymous'
     };
 
-    // TODO: Save to Firestore
+    // Save to Firestore
+    await firebaseService.saveQuiz(quiz);
     
     res.json({ success: true, quiz });
   } catch (error) {
@@ -139,30 +142,34 @@ router.get('/:shareId', async (req, res) => {
   try {
     const { shareId } = req.params;
     
-    // TODO: Fetch from Firestore by shareId
-    // For now, return mock data
-    const mockQuiz = {
-      id: '1',
-      title: 'Sample Quiz',
-      shareId: shareId,
-      questions: [
-        {
-          question: "What is 2 + 2?",
-          options: ["3", "4", "5", "6"],
-          answer: 1,
-          explanation: "2 + 2 equals 4. This is basic arithmetic."
-        },
-        {
-          question: "What is the capital of France?",
-          options: ["London", "Berlin", "Paris", "Madrid"],
-          answer: 2,
-          explanation: "Paris is the capital and largest city of France."
-        }
-      ],
-      createdAt: new Date().toISOString()
-    };
+    // Try to fetch from Firestore first
+    let quiz = await firebaseService.getQuizByShareId(shareId);
     
-    res.json({ success: true, quiz: mockQuiz });
+    // If not found in Firestore, return mock data for testing
+    if (!quiz) {
+      quiz = {
+        id: '1',
+        title: 'Sample Quiz',
+        shareId: shareId,
+        questions: [
+          {
+            question: "What is 2 + 2?",
+            options: ["3", "4", "5", "6"],
+            answer: 1,
+            explanation: "2 + 2 equals 4. This is basic arithmetic."
+          },
+          {
+            question: "What is the capital of France?",
+            options: ["London", "Berlin", "Paris", "Madrid"],
+            answer: 2,
+            explanation: "Paris is the capital and largest city of France."
+          }
+        ],
+        createdAt: new Date().toISOString()
+      };
+    }
+    
+    res.json({ success: true, quiz });
   } catch (error) {
     console.error('Error fetching quiz:', error);
     res.status(500).json({ error: 'Failed to fetch quiz' });
