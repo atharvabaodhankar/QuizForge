@@ -50,6 +50,14 @@ const CreateQuiz = ({ user }) => {
       }
 
       if (result.success) {
+        // Also save to Firestore if user is logged in
+        if (currentUser) {
+          try {
+            await firestoreService.saveQuiz(result.quiz, currentUser.uid);
+          } catch (error) {
+            console.error('Error saving to Firestore:', error);
+          }
+        }
         
         // Show success message and redirect to quiz
         const confirmTakeQuiz = window.confirm(

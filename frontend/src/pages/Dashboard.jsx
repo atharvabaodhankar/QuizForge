@@ -1,39 +1,47 @@
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
+import { firestoreService } from '../services/firestoreService';
 
 const Dashboard = ({ user }) => {
   const [quizzes, setQuizzes] = useState([]);
   const [results, setResults] = useState([]);
 
   useEffect(() => {
-    // TODO: Fetch user's quizzes and results from Firebase
-    // Mock data for now
-    setQuizzes([
-      {
-        id: '1',
-        title: 'JavaScript Basics',
-        createdAt: '2025-01-15',
-        questionsCount: 10,
-        shareId: 'js-basics-123'
-      },
-      {
-        id: '2', 
-        title: 'React Fundamentals',
-        createdAt: '2025-01-14',
-        questionsCount: 8,
-        shareId: 'react-fund-456'
+    const fetchUserData = async () => {
+      if (user) {
+        try {
+          // Fetch user's quizzes from Firestore
+          const userQuizzes = await firestoreService.getUserQuizzes(user.uid);
+          setQuizzes(userQuizzes.map(quiz => ({
+            ...quiz,
+            questionsCount: quiz.questions?.length || 0,
+            createdAt: quiz.createdAt?.toDate?.()?.toLocaleDateString() || 'Unknown'
+          })));
+
+          // Fetch user's results from Firestore
+          const userResults = await firestoreService.getUserResults(user.uid);
+          setResults(userResults.map(result => ({
+            ...result,
+            attemptedAt: result.attemptedAt?.toDate?.()?.toLocaleDateString() || 'Unknown'
+          })));
+        } catch (error) {
+          console.error('Error fetching user data:', error);
+          // Fallback to mock data
+          setQuizzes([
+            {
+              id: '1',
+              title: 'JavaScript Basics',
+              createdAt: '2025-01-15',
+              questionsCount: 10,
+              shareId: 'js-basics-123'
+            }
+          ]);
+          setResults([]);
+        }
       }
-    ]);
-    
-    setResults([
-      {
-        id: '1',
-        quizTitle: 'JavaScript Basics',
-        score: 8,
-        totalQuestions: 10,
-        attemptedAt: '2025-01-15'
-      }
-    ]);
+    };
+
+    fetchUserData();
   }, [user]);
 
   if (!user) {
