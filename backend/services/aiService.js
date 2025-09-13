@@ -17,7 +17,7 @@ class AIService {
 
     try {
       this.genAI = new GoogleGenerativeAI(apiKey);
-      this.model = this.genAI.getGenerativeModel({ model: "gemini-pro" });
+      this.model = this.genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
       console.log('✅ Gemini AI initialized successfully');
     } catch (error) {
       console.error('❌ Failed to initialize Gemini AI:', error);
@@ -31,32 +31,52 @@ class AIService {
 
     try {
       const prompt = this.buildPrompt(content, questionCount, topic);
+      console.log('🔍 Sending prompt to Gemini:', prompt);
+      
       const result = await this.model.generateContent(prompt);
+      console.log('✅ Received response from Gemini');
+      
       const response = await result.response;
       const text = response.text();
+      console.log('📝 Raw response:', text);
       
-      return this.parseAIResponse(text);
+      const parsed = this.parseAIResponse(text);
+      console.log('🎯 Parsed response:', JSON.stringify(parsed, null, 2));
+      
+      return parsed;
     } catch (error) {
-      console.error('Error generating quiz with AI:', error);
+      console.error('❌ Error generating quiz with AI:', error);
+      console.error('Error details:', error.message);
+      console.error('Stack trace:', error.stack);
       return this.getMockQuestions(questionCount, topic || 'General Knowledge');
     }
   }
 
   buildPrompt(content, questionCount, topic) {
     const basePrompt = `
-Generate ${questionCount} multiple choice questions based on the following content.
+You are an expert quiz generator. Generate ${questionCount} challenging but clear multiple choice questions about ${topic || 'the following content'}. The questions should be specific and technical, not generic.
 
-${topic ? `Topic: ${topic}` : ''}
+${topic ? `Topic: ${topic}\nGenerate questions about key concepts, technical details, practical applications, and real-world usage of ${topic}.` : ''}
 
 Content:
 ${content}
 
 Requirements:
-1. Each question should have exactly 4 options (A, B, C, D)
+1. Each question must have exactly 4 specific, detailed options - no generic "Option A" style answers
 2. Only one option should be correct
-3. Include a brief explanation for the correct answer
-4. Questions should test understanding, not just memorization
-5. Make questions clear and unambiguous
+3. Include a detailed technical explanation for why the correct answer is right and others are wrong
+4. Questions should test deep understanding and practical knowledge
+5. Use real technical terms and concepts in both questions and answers
+
+Example of expected quality:
+Question: "What is the primary advantage of using WebSocket in a Model Context Protocol (MCP) server?"
+Options: [
+  "Reduced latency through persistent bi-directional connections",
+  "Simpler implementation compared to REST APIs",
+  "Automatic data compression",
+  "Better browser compatibility"
+]
+Explanation: "WebSocket provides persistent bi-directional connections, which is crucial for MCP servers as it enables real-time updates and reduces overhead compared to HTTP polling. While the other options have merits, the primary advantage is the low-latency bi-directional communication that's essential for model context synchronization."
 
 Format your response as a JSON array with this exact structure:
 [
