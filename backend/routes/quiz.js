@@ -1,9 +1,16 @@
 const express = require('express');
 const { v4: uuidv4 } = require('uuid');
+const multer = require('multer');
 const aiService = require('../services/aiService');
 const firebaseService = require('../services/firebaseService');
 
 const router = express.Router();
+
+// Configure multer for handling file uploads
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 50 * 1024 * 1024 } // 50MB limit
+});
 
 // Generate quiz questions using AI service
 const generateQuizFromContent = async (content, questionCount = 5, topic = null) => {
@@ -74,19 +81,17 @@ router.post('/generate/topic', async (req, res) => {
 });
 
 // Generate quiz from file content
-router.post('/generate/file', async (req, res) => {
+router.post('/generate/file', upload.single('file'), async (req, res) => {
   try {
-    const { title, questionCount = 5, content } = req.body;
+    const { title, questionCount = 5 } = req.body;
+    const file = req.file;
     
-    if (!content || !title) {
-      return res.status(400).json({ error: 'Content and title are required' });
-    }
-    
-    if (!content.trim()) {
-      return res.status(400).json({ error: 'No content could be extracted from the file' });
+    if (!file || !title) {
+      return res.status(400).json({ error: 'File and title are required' });
     }
 
-    const questions = await generateQuizFromContent(content, questionCount);
+    // Let the AI service handle the file directly
+    const questions = await aiService.generateQuizQuestions(file, questionCount);
     
     const quiz = {
       id: uuidv4(),

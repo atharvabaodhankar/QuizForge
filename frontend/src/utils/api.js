@@ -26,34 +26,14 @@ export const api = {
 
   generateQuizFromFile: async (file, title, questionCount) => {
     try {
-      // Read file content
-      const content = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          try {
-            const text = e.target.result;
-            // Try to extract text content from potential HTML files
-            const doc = new DOMParser().parseFromString(text, 'text/html');
-            // Get text from body or fall back to original content
-            resolve(doc.body ? doc.body.textContent || text : text);
-          } catch (error) {
-            resolve(e.target.result); // Fall back to raw content
-          }
-        };
-        reader.onerror = (e) => reject(new Error('Failed to read file'));
-        reader.readAsText(file);
-      });
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('title', title);
+      formData.append('questionCount', questionCount);
 
       const response = await fetch(`${API_BASE_URL}/api/quiz/generate/file`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          title,
-          questionCount,
-          content: content.trim()
-        })
+        body: formData
       });
 
       if (!response.ok) {
@@ -66,14 +46,6 @@ export const api = {
       throw new Error(`Failed to generate quiz: ${error.message}`);
     }
   },
-      body: JSON.stringify({
-        title,
-        questionCount,
-        content
-      })
-    });
-    return response.json();
-  },
 
   getQuizByShareId: async (shareId) => {
     const response = await fetch(`${API_BASE_URL}/api/quiz/${shareId}`);
@@ -81,4 +53,4 @@ export const api = {
   }
 };
 
-export default api;
+// We're using named export instead of default export

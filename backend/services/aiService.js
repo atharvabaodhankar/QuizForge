@@ -17,28 +17,50 @@ class AIService {
 
     try {
       this.genAI = new GoogleGenerativeAI(apiKey);
-      this.model = this.genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+      this.model = this.genAI.getGenerativeModel({ model: "gemini-1.5-pro-vision-latest" });
       console.log('✅ Gemini AI initialized successfully');
     } catch (error) {
       console.error('❌ Failed to initialize Gemini AI:', error);
     }
   }
 
-  async generateQuizQuestions(content, questionCount = 5, topic = null) {
+  async generateQuizQuestions(input, questionCount = 5, topic = null) {
     if (!this.model) {
       return this.getMockQuestions(questionCount, topic || 'General Knowledge');
     }
 
     try {
-      const prompt = this.buildPrompt(content, questionCount, topic);
-      console.log('🔍 Sending prompt to Gemini:', prompt);
+      let result;
       
-      const result = await this.model.generateContent(prompt);
-      console.log('✅ Received response from Gemini');
-      
-      const response = await result.response;
-      const text = response.text();
-      console.log('📝 Raw response:', text);
+      // Check if input is a file or text content
+      if (input && input.buffer) {
+        // It's a file - prepare it for Gemini Vision
+        const parts = [
+          {
+            inlineData: {
+              mimeType: input.mimetype,
+              data: input.buffer.toString('base64')
+            }
+          },
+          {
+            text: this.buildPrompt("", questionCount, topic || input.originalname)
+          }
+        ];
+        
+        console.log('🔍 Sending file to Gemini:', input.originalname);
+        result = await this.model.generateContent(parts);
+          }
+        }, {
+          text: this.buildPrompt("", questionCount, topic || input.originalname)
+        }];
+        
+        console.log('🔍 Sending file to Gemini:', input.originalname);
+        const result = await this.model.generateContent(parts);
+        console.log('✅ Received response from Gemini');
+        
+        const response = await result.response;
+        const text = response.text();
+        console.log('📝 Raw response:', text);
       
       const parsed = this.parseAIResponse(text);
       console.log('🎯 Parsed response:', JSON.stringify(parsed, null, 2));
