@@ -49,18 +49,17 @@ class AIService {
         
         console.log('🔍 Sending file to Gemini:', input.originalname);
         result = await this.model.generateContent(parts);
-          }
-        }, {
-          text: this.buildPrompt("", questionCount, topic || input.originalname)
-        }];
-        
-        console.log('🔍 Sending file to Gemini:', input.originalname);
-        const result = await this.model.generateContent(parts);
-        console.log('✅ Received response from Gemini');
-        
-        const response = await result.response;
-        const text = response.text();
-        console.log('📝 Raw response:', text);
+      } else {
+        // It's text content - use normal prompt
+        const prompt = this.buildPrompt(input, questionCount, topic);
+        console.log('🔍 Sending prompt to Gemini:', prompt);
+        result = await this.model.generateContent(prompt);
+      }
+
+      console.log('✅ Received response from Gemini');
+      const response = await result.response;
+      const text = response.text();
+      console.log('📝 Raw response:', text);
       
       const parsed = this.parseAIResponse(text);
       console.log('🎯 Parsed response:', JSON.stringify(parsed, null, 2));

@@ -65,6 +65,19 @@ export const firestoreService = {
       }));
     } catch (error) {
       console.error('Error getting user quizzes:', error);
+      if (error.code === 'failed-precondition') {
+        console.warn('Index not yet ready. Retrying without ordering...');
+        // Fallback query without ordering
+        const fallbackQuery = query(
+          collection(db, 'quizzes'),
+          where('createdBy', '==', userId)
+        );
+        const fallbackSnapshot = await getDocs(fallbackQuery);
+        return fallbackSnapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+      }
       throw error;
     }
   },
@@ -107,6 +120,19 @@ export const firestoreService = {
       }));
     } catch (error) {
       console.error('Error getting user results:', error);
+      if (error.code === 'failed-precondition') {
+        console.warn('Index not yet ready. Retrying without ordering...');
+        // Fallback query without ordering
+        const fallbackQuery = query(
+          collection(db, 'results'),
+          where('userId', '==', userId)
+        );
+        const fallbackSnapshot = await getDocs(fallbackQuery);
+        return fallbackSnapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+      }
       throw error;
     }
   },
