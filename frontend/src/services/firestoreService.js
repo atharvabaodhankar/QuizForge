@@ -19,6 +19,15 @@ export const firestoreService = {
   // Quiz operations
   async saveQuiz(quizData, userId) {
     try {
+      // Check if this quiz already exists (to prevent duplicates)
+      if (quizData.id) {
+        const existingQuiz = await getDoc(doc(db, 'quizzes', quizData.id));
+        if (existingQuiz.exists()) {
+          console.log('Quiz already exists, not saving duplicate');
+          return quizData.id;
+        }
+      }
+      
       const quizRef = await addDoc(collection(db, 'quizzes'), {
         ...quizData,
         createdBy: userId,

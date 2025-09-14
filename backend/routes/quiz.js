@@ -36,13 +36,20 @@ router.post('/generate/text', async (req, res) => {
 
     const questions = await generateQuizFromContent(content, questionCount);
     
+    // Get the user ID from the authenticated session
+    const userId = req.user ? req.user.uid : null;
+    
+    if (!userId) {
+      return res.status(401).json({ error: 'You must be logged in to create quizzes' });
+    }
+    
     const quiz = {
       id: uuidv4(),
       title,
       shareId: uuidv4().substring(0, 8),
       questions,
       createdAt: new Date().toISOString(),
-      createdBy: req.user?.uid || 'anonymous'
+      createdBy: userId
     };
 
     // Save to Firestore
