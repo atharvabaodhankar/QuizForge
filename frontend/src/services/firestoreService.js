@@ -9,8 +9,10 @@ import {
   orderBy, 
   updateDoc,
   deleteDoc,
-  serverTimestamp 
+  serverTimestamp,
+  writeBatch
 } from 'firebase/firestore';
+import { getAuth } from 'firebase/auth';
 import { db } from '../firebase/config';
 
 export const firestoreService = {
@@ -84,7 +86,50 @@ export const firestoreService = {
 
   async deleteQuiz(quizId) {
     try {
-      await deleteDoc(doc(db, 'quizzes', quizId));
+      // Get the current user
+      const auth = getAuth();
+      const user = auth.currentUser;
+      
+      if (!user) {
+        throw new Error('User must be logged in to delete quizzes');
+      }
+      
+      // Get the quiz to verify ownership
+      const quizDoc = await getDoc(doc(db, 'quizzes', quizId));
+      
+      if (!quizDoc.exists()) {
+        throw new Error('Quiz not found');
+      }
+      
+      const quizData = quizDoc.data();
+      
+      // Only allow deletion if the user owns the quiz
+      if (quizData.createdBy === user.uid) {
+        // Delete the quiz document
+        await deleteDoc(doc(db, 'quizzes', quizId));
+        
+        // Also delete any results associated with this quiz
+        const resultsQuery = query(
+          collection(db, 'results'),
+          where('quizId', '==', quizId)
+        );
+        
+        const resultsSnapshot = await getDocs(resultsQuery);
+        
+        // Delete all results in a batch
+        const batch = writeBatch(db);
+        resultsSnapshot.forEach((doc) => {
+          batch.delete(doc.ref);
+        });
+        
+        if (!resultsSnapshot.empty) {
+          await batch.commit();
+        }
+        
+        return { success: true };
+      } else {
+        throw new Error('You do not have permission to delete this quiz');
+      }
     } catch (error) {
       console.error('Error deleting quiz:', error);
       throw error;
