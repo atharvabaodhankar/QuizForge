@@ -6,6 +6,14 @@ const firebaseService = require('../services/firebaseService');
 
 const router = express.Router();
 
+// Middleware to check if user is authenticated
+const isAuthenticated = (req, res, next) => {
+  if (req.user) {
+    return next();
+  }
+  return res.status(401).json({ error: 'Unauthorized' });
+};
+
 // Configure multer for handling file uploads
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -77,6 +85,29 @@ router.post('/generate/topic', async (req, res) => {
   } catch (error) {
     console.error('Error generating quiz from topic:', error);
     res.status(500).json({ error: 'Failed to generate quiz' });
+  }
+});
+
+// Delete a quiz
+router.delete('/delete/:quizId', isAuthenticated, async (req, res) => {
+  try {
+    const { quizId } = req.params;
+    
+    if (!quizId) {
+      return res.status(400).json({ error: 'Quiz ID is required' });
+    }
+    
+    // Delete the quiz from Firestore
+    const success = await firebaseService.deleteQuiz(quizId);
+    
+    if (success) {
+      res.json({ success: true, message: 'Quiz deleted successfully' });
+    } else {
+      res.status(404).json({ error: 'Quiz not found or could not be deleted' });
+    }
+  } catch (error) {
+    console.error('Error deleting quiz:', error);
+    res.status(500).json({ error: 'Failed to delete quiz' });
   }
 });
 

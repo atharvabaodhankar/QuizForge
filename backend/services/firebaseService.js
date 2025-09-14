@@ -100,6 +100,38 @@ class FirebaseService {
       console.error('Error saving result to Firestore:', error);
     }
   }
+
+  async deleteQuiz(quizId) {
+    if (!this.db) {
+      console.log('Firebase not configured, skipping delete');
+      return false;
+    }
+
+    try {
+      // Delete the quiz document
+      await this.db.collection('quizzes').doc(quizId).delete();
+      
+      // Also delete any results associated with this quiz
+      const resultsSnapshot = await this.db
+        .collection('results')
+        .where('quizId', '==', quizId)
+        .get();
+      
+      const batch = this.db.batch();
+      resultsSnapshot.docs.forEach(doc => {
+        batch.delete(doc.ref);
+      });
+      
+      if (!resultsSnapshot.empty) {
+        await batch.commit();
+      }
+      
+      console.log('Quiz and associated results deleted from Firestore:', quizId);
+      return true;
+    } catch (error) {
+      console.error('Error deleting quiz from Firestore:', error);
+    }
+  }
 }
 
 module.exports = new FirebaseService();

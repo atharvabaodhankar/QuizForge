@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { firestoreService } from '../services/firestoreService';
+import { toast } from 'react-hot-toast';
 
 const Dashboard = ({ user }) => {
   const [quizzes, setQuizzes] = useState([]);
   const [results, setResults] = useState([]);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -43,6 +45,22 @@ const Dashboard = ({ user }) => {
 
     fetchUserData();
   }, [user]);
+
+  const handleDeleteQuiz = async (quizId) => {
+    if (window.confirm('Are you sure you want to delete this quiz? This action cannot be undone.')) {
+      setIsDeleting(true);
+      try {
+        await firestoreService.deleteQuiz(quizId);
+        setQuizzes(quizzes.filter(quiz => quiz.id !== quizId));
+        toast.success('Quiz deleted successfully');
+      } catch (error) {
+        console.error('Error deleting quiz:', error);
+        toast.error('Failed to delete quiz');
+      } finally {
+        setIsDeleting(false);
+      }
+    }
+  };
 
   if (!user) {
     return (
@@ -94,7 +112,10 @@ const Dashboard = ({ user }) => {
                     <button className="text-green-500 text-sm hover:text-green-600">
                       Share
                     </button>
-                    <button className="text-red-500 text-sm hover:text-red-600">
+                    <button 
+                      className="text-red-500 text-sm hover:text-red-600"
+                      onClick={() => handleDeleteQuiz(quiz.id)}
+                    >
                       Delete
                     </button>
                   </div>
