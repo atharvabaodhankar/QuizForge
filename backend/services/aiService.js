@@ -18,7 +18,6 @@ class AIService {
     try {
       this.genAI = new GoogleGenerativeAI(apiKey);
       this.model = this.genAI.getGenerativeModel({ model: "gemini-2.5-pro" });
-      console.log('✅ Gemini AI initialized successfully');
     } catch (error) {
       console.error('❌ Failed to initialize Gemini AI:', error);
     }
@@ -47,24 +46,19 @@ class AIService {
           }
         ];
         
-        console.log('🔍 Sending file to Gemini:', input.originalname);
+  // ...existing code...
         result = await this.model.generateContent(parts);
       } else {
         // It's text content - use normal prompt
         const prompt = this.buildPrompt(input, questionCount, topic);
-        console.log('🔍 Sending prompt to Gemini:', prompt);
+  // ...existing code...
         result = await this.model.generateContent(prompt);
       }
 
-      console.log('✅ Received response from Gemini');
-      const response = await result.response;
-      const text = response.text();
-      console.log('📝 Raw response:', text);
-      
-      const parsed = this.parseAIResponse(text);
-      console.log('🎯 Parsed response:', JSON.stringify(parsed, null, 2));
-      
-      return parsed;
+  const response = await result.response;
+  const text = response.text();
+  const parsed = this.parseAIResponse(text);
+  return parsed;
     } catch (error) {
       console.error('❌ Error generating quiz with AI:', error);
       console.error('Error details:', error.message);
@@ -152,7 +146,7 @@ Important: Return ONLY the JSON array, no additional text or formatting.
       
     } catch (error) {
       console.error('Error parsing AI response:', error);
-      console.log('Raw AI response:', text);
+  // ...existing code...
       
       // Fallback to mock questions
       return this.getMockQuestions(5, 'AI Generated Content');
