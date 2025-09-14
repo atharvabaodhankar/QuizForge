@@ -17,7 +17,7 @@ class AIService {
 
     try {
       this.genAI = new GoogleGenerativeAI(apiKey);
-      this.model = this.genAI.getGenerativeModel({ model: "gemini-1.5-pro-vision-latest" });
+      this.model = this.genAI.getGenerativeModel({ model: "gemini-2.5-pro" });
       console.log('✅ Gemini AI initialized successfully');
     } catch (error) {
       console.error('❌ Failed to initialize Gemini AI:', error);
