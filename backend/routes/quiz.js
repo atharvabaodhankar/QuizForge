@@ -1,3 +1,11 @@
+const express = require('express');
+const { v4: uuidv4 } = require('uuid');
+const multer = require('multer');
+const aiService = require('../services/aiService');
+const firebaseService = require('../services/firebaseService');
+
+const router = express.Router();
+
 // Get all quizzes for a user
 router.get('/user/:userId', async (req, res) => {
   try {
@@ -17,13 +25,6 @@ router.get('/user/:userId', async (req, res) => {
     res.status(500).json({ error: 'Failed to fetch user quizzes' });
   }
 });
-const express = require('express');
-const { v4: uuidv4 } = require('uuid');
-const multer = require('multer');
-const aiService = require('../services/aiService');
-const firebaseService = require('../services/firebaseService');
-
-const router = express.Router();
 
 // Middleware to check if user is authenticated
 const isAuthenticated = (req, res, next) => {

@@ -91,7 +91,7 @@ class FirebaseService {
     }
 
     try {
-      const docRef = await this.db.collection('results').add({
+      const docRef = await this.db.collection('quizResults').add({
         ...resultData,
         attemptedAt: admin.firestore.FieldValue.serverTimestamp()
       });

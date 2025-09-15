@@ -10,6 +10,7 @@ const PORT = process.env.PORT || 3000;
 
 // Import routes
 const quizRoutes = require('./routes/quiz');
+const resultsRoutes = require('./routes/results');
 
 // Middleware
 app.use(cors());
@@ -35,6 +36,9 @@ app.get('/health', (req, res) => {
 
 // Quiz routes
 app.use('/api/quiz', quizRoutes);
+
+// Results routes
+app.use('/api/results', resultsRoutes);
 
 app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);

@@ -28,13 +28,31 @@ const firestoreService = {
     throw new Error('Not implemented: Use backend API');
   },
   // Result operations
-  saveQuizResult: (resultData) => {
-    // TODO: Call backend API endpoint to save quiz result
-    throw new Error('Not implemented: Use backend API');
+  saveQuizResult: async (resultData) => {
+    try {
+      const response = await fetch(`${API_URL}/api/results`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(resultData),
+      });
+      if (!response.ok) throw new Error('Failed to save quiz result');
+      const data = await response.json();
+      return data.result;
+    } catch (error) {
+      throw error;
+    }
   },
-  getUserResults: (userId) => {
-    // TODO: Call backend API endpoint to get user results
-    throw new Error('Not implemented: Use backend API');
+  getUserResults: async (userId) => {
+    try {
+      const response = await fetch(`${API_URL}/api/results/user/${userId}`);
+      if (!response.ok) throw new Error('Failed to fetch user results');
+      const data = await response.json();
+      return data.results;
+    } catch (error) {
+      throw error;
+    }
   },
   getQuizResults: (quizId) => {
     // TODO: Call backend API endpoint to get quiz results
