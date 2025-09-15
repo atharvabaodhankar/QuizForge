@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { firestoreService } from '../services/firestoreService';
+import firestoreService from '../services/firestoreService';
 
 const QuizTaker = ({ quiz, onComplete }) => {
   const [currentQuestion, setCurrentQuestion] = useState(0);

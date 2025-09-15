@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../utils/api';
 import { useAuth } from '../contexts/AuthContext';
-import { firestoreService } from '../services/firestoreService';
+import firestoreService from '../services/firestoreService';
 
 const CreateQuiz = ({ user }) => {
   const navigate = useNavigate();
