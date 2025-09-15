@@ -1,6 +1,8 @@
 // All Firestore operations must be done in the backend only.
 // This service now only provides stubs for backend API calls.
 
+const API_URL = import.meta.env.VITE_API_URL;
+
 const firestoreService = {
   // Quiz operations
   saveQuiz: (quizData, userId) => {
@@ -11,9 +13,15 @@ const firestoreService = {
     // TODO: Call backend API endpoint to get quiz by shareId
     throw new Error('Not implemented: Use backend API');
   },
-  getUserQuizzes: (userId) => {
-    // TODO: Call backend API endpoint to get user quizzes
-    throw new Error('Not implemented: Use backend API');
+  getUserQuizzes: async (userId) => {
+    try {
+      const response = await fetch(`${API_URL}/api/quiz/user/${userId}`);
+      if (!response.ok) throw new Error('Failed to fetch user quizzes');
+      const data = await response.json();
+      return data.quizzes;
+    } catch (error) {
+      throw error;
+    }
   },
   deleteQuiz: (quizId) => {
     // TODO: Call backend API endpoint to delete quiz

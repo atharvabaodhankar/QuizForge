@@ -1,3 +1,22 @@
+// Get all quizzes for a user
+router.get('/user/:userId', async (req, res) => {
+  try {
+    const { userId } = req.params;
+    if (!userId) {
+      return res.status(400).json({ error: 'User ID is required' });
+    }
+    // Query Firestore for quizzes created by this user
+    const snapshot = await firebaseService.db.collection('quizzes')
+      .where('createdBy', '==', userId)
+      .orderBy('createdAt', 'desc')
+      .get();
+    const quizzes = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    res.json({ success: true, quizzes });
+  } catch (error) {
+    console.error('Error fetching user quizzes:', error);
+    res.status(500).json({ error: 'Failed to fetch user quizzes' });
+  }
+});
 const express = require('express');
 const { v4: uuidv4 } = require('uuid');
 const multer = require('multer');
