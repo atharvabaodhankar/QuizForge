@@ -5,9 +5,21 @@ const API_URL = import.meta.env.VITE_API_URL;
 
 const firestoreService = {
   // Quiz operations
-  saveQuiz: (quizData, userId) => {
-    // TODO: Call backend API endpoint to save quiz
-    throw new Error('Not implemented: Use backend API');
+  saveQuiz: async (quizData) => {
+    try {
+      const response = await fetch(`${API_URL}/api/quiz`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(quizData),
+      });
+      if (!response.ok) throw new Error('Failed to save quiz');
+      const data = await response.json();
+      return data.quizId;
+    } catch (error) {
+      throw error;
+    }
   },
   getQuizByShareId: (shareId) => {
     // TODO: Call backend API endpoint to get quiz by shareId

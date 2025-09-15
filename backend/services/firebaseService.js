@@ -37,23 +37,20 @@ class FirebaseService {
   async saveQuiz(quizData) {
     if (!this.db) {
       console.log('Firebase not configured, skipping save');
-      return quizData.id;
+      return null;
     }
 
     try {
-      // Use the quiz's ID as the document ID instead of auto-generating one
-      const docRef = this.db.collection('quizzes').doc(quizData.id);
-      await docRef.set({
+      const quizRef = await this.db.collection('quizzes').add({
         ...quizData,
         createdAt: admin.firestore.FieldValue.serverTimestamp(),
         updatedAt: admin.firestore.FieldValue.serverTimestamp()
       });
-      
-      console.log('Quiz saved to Firestore with ID:', quizData.id);
-      return quizData.id;
+      console.log('Quiz saved to Firestore with ID:', quizRef.id);
+      return quizRef.id;
     } catch (error) {
       console.error('Error saving quiz to Firestore:', error);
-      return quizData.id; // Return original ID as fallback
+      throw error;
     }
   }
 

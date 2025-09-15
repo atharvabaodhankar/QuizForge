@@ -6,6 +6,28 @@ const firebaseService = require('../services/firebaseService');
 
 const router = express.Router();
 
+// Save a quiz
+router.post('/', async (req, res) => {
+  try {
+    const quizData = req.body;
+    if (!quizData || !quizData.title || !quizData.questions || !quizData.createdBy) {
+      return res.status(400).json({ error: 'Missing required quiz data' });
+    }
+
+    const newQuiz = {
+      ...quizData,
+      shareId: uuidv4().substring(0, 8),
+      createdAt: new Date().toISOString(),
+    };
+
+    const quizId = await firebaseService.saveQuiz(newQuiz);
+    res.json({ success: true, quizId });
+  } catch (error) {
+    console.error('Error saving quiz:', error);
+    res.status(500).json({ error: 'Failed to save quiz' });
+  }
+});
+
 // Get all quizzes for a user
 router.get('/user/:userId', async (req, res) => {
   try {
