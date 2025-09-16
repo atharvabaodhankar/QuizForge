@@ -1,9 +1,27 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+import { auth } from '../firebase/config';
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
+
+const getAuthToken = async () => {
+  if (auth.currentUser) {
+    return await auth.currentUser.getIdToken();
+  }
+  return null;
+};
+
+const authenticatedFetch = async (url, options = {}) => {
+  const token = await getAuthToken();
+  const headers = {
+    ...options.headers,
+    ...(token && { Authorization: `Bearer ${token}` }),
+  };
+  return fetch(url, { ...options, headers });
+};
 
 export const api = {
   // Quiz endpoints
   generateQuizFromText: async (data) => {
-    const response = await fetch(`${API_BASE_URL}/api/quiz/generate/text`, {
+    const response = await authenticatedFetch(`${API_BASE_URL}/api/quiz/generate/text`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -14,7 +32,7 @@ export const api = {
   },
 
   generateQuizFromTopic: async (data) => {
-    const response = await fetch(`${API_BASE_URL}/api/quiz/generate/topic`, {
+    const response = await authenticatedFetch(`${API_BASE_URL}/api/quiz/generate/topic`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -31,7 +49,7 @@ export const api = {
       formData.append('title', title);
       formData.append('questionCount', questionCount);
 
-      const response = await fetch(`${API_BASE_URL}/api/quiz/generate/file`, {
+      const response = await authenticatedFetch(`${API_BASE_URL}/api/quiz/generate/file`, {
         method: 'POST',
         body: formData
       });
@@ -48,7 +66,30 @@ export const api = {
   },
 
   getQuizByShareId: async (shareId) => {
-    const response = await fetch(`${API_BASE_URL}/api/quiz/${shareId}`);
+    const response = await authenticatedFetch(`${API_BASE_URL}/api/quiz/${shareId}`);
+    return response.json();
+  },
+
+  saveQuiz: async (quizData) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/api/quiz`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(quizData),
+    });
+    return response.json();
+  },
+
+  getUserQuizzes: async (userId) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/api/quiz/user/${userId}`);
+    return response.json();
+  },
+
+  deleteQuiz: async (quizId) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/api/quiz/delete/${quizId}`, {
+      method: 'DELETE',
+    });
     return response.json();
   }
 };

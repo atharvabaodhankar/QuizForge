@@ -6,16 +6,28 @@ const firebaseService = require('../services/firebaseService');
 
 const router = express.Router();
 
+// Middleware to check if user is authenticated
+const isAuthenticated = (req, res, next) => {
+  if (req.user) {
+    return next();
+  }
+  return res.status(401).json({ error: 'Unauthorized' });
+};
+
+// Apply isAuthenticated middleware to all routes below this point
+router.use(isAuthenticated);
+
 // Save a quiz
 router.post('/', async (req, res) => {
   try {
     const quizData = req.body;
-    if (!quizData || !quizData.title || !quizData.questions || !quizData.createdBy) {
+    if (!quizData || !quizData.title || !quizData.questions) {
       return res.status(400).json({ error: 'Missing required quiz data' });
     }
 
     const newQuiz = {
       ...quizData,
+      createdBy: req.user.uid,
       shareId: uuidv4().substring(0, 8),
       createdAt: new Date().toISOString(),
     };
@@ -48,14 +60,6 @@ router.get('/user/:userId', async (req, res) => {
   }
 });
 
-// Middleware to check if user is authenticated
-const isAuthenticated = (req, res, next) => {
-  if (req.user) {
-    return next();
-  }
-  return res.status(401).json({ error: 'Unauthorized' });
-};
-
 // Configure multer for handling file uploads
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -78,12 +82,7 @@ router.post('/generate/text', async (req, res) => {
 
     const questions = await generateQuizFromContent(content, questionCount);
     
-    // Get the user ID from the authenticated session
-    const userId = req.user ? req.user.uid : null;
-    
-    if (!userId) {
-      return res.status(401).json({ error: 'You must be logged in to create quizzes' });
-    }
+    const userId = req.user.uid;
     
     const quiz = {
       id: uuidv4(),
@@ -124,7 +123,7 @@ router.post('/generate/topic', async (req, res) => {
       shareId: uuidv4().substring(0, 8),
       questions,
       createdAt: new Date().toISOString(),
-      createdBy: req.user?.uid || 'anonymous'
+      createdBy: req.user.uid
     };
 
     // Save to Firestore
@@ -179,7 +178,7 @@ router.post('/generate/file', upload.single('file'), async (req, res) => {
       shareId: uuidv4().substring(0, 8),
       questions,
       createdAt: new Date().toISOString(),
-      createdBy: req.user?.uid || 'anonymous'
+      createdBy: req.user.uid
     };
 
     // Save to Firestore
